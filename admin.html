@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>QR Menu — Administration</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="admin-body" data-theme="light">
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ==================== LOGIN ==================== -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">🍽️</div>
+    <div class="login-title">QR Menu Admin</div>
+    <div class="login-subtitle">Connectez-vous pour gérer votre restaurant</div>
+    <div class="form-group">
+      <label class="form-label">Identifiant</label>
+      <input type="text" class="form-input" id="loginUsername" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mot de passe</label>
+      <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary" id="loginBtn">Se connecter</button>
+    <p style="text-align:center;color:var(--muted);font-size:0.75rem;margin-top:14px;">
+      Compte par défaut : admin / admin123<br>(à changer après la 1ère connexion)
+    </p>
+  </div>
+</div>
+
+<!-- ==================== SHELL ==================== -->
+<div class="admin-shell" id="adminShell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">🍽️</div>
+      <div class="sidebar-brand-name">QR Menu</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="sidebar-link active" data-page="dashboard"><span class="icon">📊</span> Dashboard</a>
+      <a class="sidebar-link" data-page="products"><span class="icon">🍕</span> Produits</a>
+      <a class="sidebar-link" data-page="categories"><span class="icon">📂</span> Catégories</a>
+      <a class="sidebar-link" data-page="tables"><span class="icon">🪑</span> Tables</a>
+      <a class="sidebar-link" data-page="orders"><span class="icon">📋</span> Commandes</a>
+      <a class="sidebar-link" data-page="settings"><span class="icon">⚙️</span> Paramètres</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sidebarUser">—</div>
+      <button class="logout-btn" id="logoutBtn">Déconnexion</button>
+    </div>
+  </aside>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+    <div class="admin-topbar">
+      <button class="hamburger" id="hamburgerBtn">☰</button>
+      <strong>QR Menu Admin</strong>
+      <span style="width:40px;"></span>
+    </div>
+
+    <main class="admin-main">
+
+      <!-- DASHBOARD -->
+      <section class="admin-page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Dashboard</div>
+            <div class="page-subtitle">Vue d'ensemble de votre restaurant</div>
+          </div>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Dernières commandes</h3>
+          <div class="table-wrap">
+            <table class="data-table" id="recentOrdersTable">
+              <thead><tr><th>ID</th><th>Heure</th><th>Table</th><th>Total</th><th>Statut</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section class="admin-page" id="page-products">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Produits</div>
+            <div class="page-subtitle">Gérez la carte de votre restaurant</div>
+          </div>
+          <button class="btn btn-primary" style="width:auto;padding:10px 18px;" id="addProductBtn">+ Ajouter un produit</button>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" class="toolbar-search" id="productSearch" placeholder="🔎 Rechercher un produit...">
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th></th><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Disponibilité</th><th>Actions</th></tr></thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATEGORIES -->
+      <section class="admin-page" id="page-categories">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Catégories</div>
+            <div class="page-subtitle">Organisez votre menu par catégories</div>
+          </div>
+          <button class="btn btn-primary" style="width:auto;padding:10px 18px;" id="addCategoryBtn">+ Ajouter une catégorie</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th></th><th>Nom FR</th><th>Nom AR</th><th>Icône</th><th>Ordre</th><th>Statut</th><th>Actions</th></tr></thead>
+              <tbody id="categoriesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TABLES -->
+      <section class="admin-page" id="page-tables">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Tables</div>
+            <div class="page-subtitle">Générez les QR codes pour chaque table</div>
+          </div>
+          <button class="btn btn-primary" style="width:auto;padding:10px 18px;" id="addTableBtn">+ Ajouter une table</button>
+        </div>
+        <div class="tables-grid" id="tablesGrid"></div>
+      </section>
+
+      <!-- ORDERS -->
+      <section class="admin-page" id="page-orders">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Commandes</div>
+            <div class="page-subtitle">Suivez les commandes en temps réel</div>
+          </div>
+          <button class="btn btn-outline" style="width:auto;padding:10px 18px;" id="refreshOrdersBtn">↻ Actualiser</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Heure</th><th>Table</th><th>Client</th><th>Total</th><th>Statut</th></tr></thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="admin-page" id="page-settings">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Paramètres</div>
+            <div class="page-subtitle">Informations générales du restaurant</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Nom du restaurant (FR)</label><input class="form-input" id="setNomFR"></div>
+            <div class="form-group"><label class="form-label">Nom du restaurant (AR)</label><input class="form-input" id="setNomAR"></div>
+            <div class="form-group full">
+              <label class="form-label">Logo</label>
+              <div class="image-upload-zone" id="logoUploadZone">
+                <img class="image-upload-preview" id="logoPreview" style="display:none;">
+                <div id="logoUploadHint">🖼️ Cliquez pour choisir un logo</div>
+                <input type="file" accept="image/*" id="logoFileInput" style="display:none;">
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" id="setTelephone"></div>
+            <div class="form-group"><label class="form-label">WhatsApp (avec indicatif, ex: 213555000000)</label><input class="form-input" id="setWhatsApp"></div>
+            <div class="form-group"><label class="form-label">Adresse (FR)</label><input class="form-input" id="setAdresseFR"></div>
+            <div class="form-group"><label class="form-label">Adresse (AR)</label><input class="form-input" id="setAdresseAR"></div>
+            <div class="form-group"><label class="form-label">Lien Google Maps</label><input class="form-input" id="setGoogleMaps"></div>
+            <div class="form-group"><label class="form-label">Instagram</label><input class="form-input" id="setInstagram"></div>
+            <div class="form-group"><label class="form-label">Facebook</label><input class="form-input" id="setFacebook"></div>
+            <div class="form-group"><label class="form-label">Couleur principale</label><input class="form-input" type="color" id="setCouleurPrincipale"></div>
+            <div class="form-group"><label class="form-label">Couleur secondaire</label><input class="form-input" type="color" id="setCouleurSecondaire"></div>
+            <div class="form-group full"><label class="form-label">Message d'accueil (FR)</label><input class="form-input" id="setMessageFR"></div>
+            <div class="form-group full"><label class="form-label">Message d'accueil (AR)</label><input class="form-input" id="setMessageAR"></div>
+          </div>
+          <button class="btn btn-primary" style="width:auto;padding:10px 24px;margin-top:10px;" id="saveSettingsBtn">Enregistrer</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ==================== MODAL: PRODUCT FORM ==================== -->
+<div class="modal-overlay" id="productModalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="productModalTitle">Ajouter un produit</div>
+      <button class="modal-close" data-close-modal="productModalOverlay">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="image-upload-zone" id="productImageZone">
+        <img class="image-upload-preview" id="productImagePreview" style="display:none;">
+        <div id="productImageHint">🖼️ Choisir depuis la galerie · 📷 Prendre une photo</div>
+        <div class="image-upload-buttons">
+          <label class="upload-btn-small">🖼️ Galerie<input type="file" accept="image/*" id="productImageGallery" style="display:none;"></label>
+          <label class="upload-btn-small">📷 Caméra<input type="file" accept="image/*" capture="environment" id="productImageCamera" style="display:none;"></label>
+        </div>
+      </div>
+      <div class="form-grid" style="margin-top:16px;">
+        <div class="form-group full">
+          <label class="form-label">Catégorie *</label>
+          <select class="form-select" id="prodCategorie"></select>
+        </div>
+        <div class="form-group"><label class="form-label">ProduitID *</label><input class="form-input" id="prodId"></div>
+        <div class="form-group"><label class="form-label">Prix (DA) *</label><input class="form-input" type="number" min="1" id="prodPrix"></div>
+        <div class="form-group"><label class="form-label">Nom FR *</label><input class="form-input" id="prodNomFR"></div>
+        <div class="form-group"><label class="form-label">Nom AR *</label><input class="form-input" id="prodNomAR"></div>
+        <div class="form-group full"><label class="form-label">Description FR</label><textarea class="form-textarea" id="prodDescFR"></textarea></div>
+        <div class="form-group full"><label class="form-label">Description AR</label><textarea class="form-textarea" id="prodDescAR"></textarea></div>
+        <div class="form-group"><label class="form-label">Ordre</label><input class="form-input" type="number" id="prodOrdre" value="1"></div>
+        <div class="form-group">
+          <label class="form-label">Disponible</label>
+          <select class="form-select" id="prodDisponible"><option value="TRUE">Oui</option><option value="FALSE">Non</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close-modal="productModalOverlay">Annuler</button>
+      <button class="btn btn-primary" id="saveProductBtn">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: CATEGORY FORM ==================== -->
+<div class="modal-overlay" id="categoryModalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="categoryModalTitle">Ajouter une catégorie</div>
+      <button class="modal-close" data-close-modal="categoryModalOverlay">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">CategorieID *</label><input class="form-input" id="catId"></div>
+        <div class="form-group"><label class="form-label">Icône (emoji)</label><input class="form-input" id="catIcon" placeholder="🍕"></div>
+        <div class="form-group"><label class="form-label">Nom FR *</label><input class="form-input" id="catNomFR"></div>
+        <div class="form-group"><label class="form-label">Nom AR *</label><input class="form-input" id="catNomAR"></div>
+        <div class="form-group"><label class="form-label">Ordre</label><input class="form-input" type="number" id="catOrdre" value="1"></div>
+        <div class="form-group">
+          <label class="form-label">Disponible</label>
+          <select class="form-select" id="catDisponible"><option value="TRUE">Oui</option><option value="FALSE">Non</option></select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Image (optionnelle)</label>
+          <div class="image-upload-zone" id="categoryImageZone">
+            <img class="image-upload-preview" id="categoryImagePreview" style="display:none;">
+            <div id="categoryImageHint">🖼️ Choisir une image</div>
+            <input type="file" accept="image/*" id="categoryImageInput" style="display:none;">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close-modal="categoryModalOverlay">Annuler</button>
+      <button class="btn btn-primary" id="saveCategoryBtn">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: TABLE FORM ==================== -->
+<div class="modal-overlay" id="tableModalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="tableModalTitle">Ajouter une table</div>
+      <button class="modal-close" data-close-modal="tableModalOverlay">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">TableID *</label><input class="form-input" id="tblId" placeholder="T01"></div>
+        <div class="form-group"><label class="form-label">Numéro</label><input class="form-input" id="tblNumero" placeholder="01"></div>
+        <div class="form-group full"><label class="form-label">Nom de la table *</label><input class="form-input" id="tblNom" placeholder="Table 01"></div>
+        <div class="form-group">
+          <label class="form-label">Disponible</label>
+          <select class="form-select" id="tblDisponible"><option value="TRUE">Oui</option><option value="FALSE">Non</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close-modal="tableModalOverlay">Annuler</button>
+      <button class="btn btn-primary" id="saveTableBtn">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: CONFIRM DELETE ==================== -->
+<div class="modal-overlay" id="confirmModalOverlay">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-body confirm-box">
+      <div class="emoji">🗑️</div>
+      <p>Êtes-vous sûr de vouloir supprimer :</p>
+      <p style="font-weight:800;margin-top:6px;" id="confirmTargetName"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close-modal="confirmModalOverlay">Annuler</button>
+      <button class="btn" style="background:var(--danger);color:#fff;" id="confirmDeleteBtn">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
